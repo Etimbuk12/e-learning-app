@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OX-Bridge Learning App</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090f;--bg2:#0d1117;--bg3:#131820;--card:#161d27;--card2:#1c2534;--bdr:#1f2d3f;--acc:#00d4ff;--ac2:#7c3aed;--ac3:#f59e0b;--ac4:#10b981;--ac5:#f43f5e;--txt:#e8edf5;--txt2:#8b9ab0;--txt3:#2d3f55;--r:16px;--rs:10px}
+body.light{--bg:#f0f4f8;--bg2:#e2e8f0;--bg3:#fff;--card:#fff;--card2:#f7fafc;--bdr:#cbd5e0;--txt:#1a202c;--txt2:#4a5568;--txt3:#a0aec0}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;min-height:100vh;overflow-x:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);transition:background .3s,color .3s}
+button,select,input,textarea{font-family:'DM Sans',sans-serif}
+select option{background:var(--bg2);color:var(--txt)}
+#app{display:flex;min-height:100vh}
+/* SIDEBAR */
+.sidebar{width:248px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--bdr);display:flex;flex-direction:column;padding:22px 14px;position:fixed;left:0;top:0;bottom:0;z-index:200;transition:transform .3s ease;overflow-y:auto}
+.sb-logo{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:900;background:linear-gradient(135deg,var(--acc),var(--ac2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:2px}
+.sb-sub{font-size:.66rem;color:var(--txt2);letter-spacing:2px;text-transform:uppercase;margin-bottom:26px}
+.nav-sec{margin-bottom:22px}
+.nav-lbl{font-size:.63rem;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:2px;padding:0 10px;margin-bottom:6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--rs);cursor:pointer;color:var(--txt2);font-size:.87rem;font-weight:500;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;transition:all .2s;border-left:3px solid transparent}
+.nav-item:hover{background:var(--card);color:var(--txt)}
+.nav-item.active{background:rgba(0,212,255,.08);color:var(--acc);border-left-color:var(--acc)}
+.nav-icon{font-size:.95rem;width:20px;text-align:center;flex-shrink:0}
+.sb-bot{margin-top:auto;padding:11px;background:var(--card);border-radius:var(--rs);display:flex;align-items:center;gap:10px}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--ac2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;flex-shrink:0}
+.sb-info{flex:1;min-width:0}
+.sb-name{font-size:.83rem;font-weight:700}
+.sb-lvl{font-size:.68rem;color:var(--acc)}
+.theme-btn{width:32px;height:32px;border-radius:50%;background:var(--bg3);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;flex-shrink:0;transition:all .2s}
+.theme-btn:hover{border-color:var(--acc)}
+/* MAIN */
+.main{margin-left:248px;flex:1;padding:26px 26px 26px;min-height:100vh}
+/* OVERLAY */
+.sb-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:199}
+.sb-ov.show{display:block}
+/* HAMBURGER */
+.hamburger{display:none;position:fixed;top:13px;left:13px;z-index:300;width:40px;height:40px;border-radius:11px;background:var(--card);border:1px solid var(--bdr);align-items:center;justify-content:center;cursor:pointer;font-size:1.15rem}
+/* PAGES */
+.page{display:none}
+.page.active{display:block;animation:fadeUp .32s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;flex-wrap:wrap;gap:12px}
+.topbar h1{font-family:'Playfair Display',serif;font-size:1.85rem;line-height:1.2}
+.topbar-r{display:flex;gap:9px;align-items:center}
+.srch{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bdr);border-radius:30px;padding:8px 15px}
+.srch input{background:none;border:none;outline:none;color:var(--txt);font-size:.84rem;width:170px}
+.ico-btn{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;position:relative;flex-shrink:0}
+.ndot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--ac5)}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+.stat-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:18px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+.stat-card:hover{transform:translateY(-3px);border-color:var(--acc)}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:65px;height:65px;border-radius:0 var(--r) 0 100%}
+.stat-card:nth-child(1)::before{background:rgba(0,212,255,.12)}
+.stat-card:nth-child(2)::before{background:rgba(124,58,237,.12)}
+.stat-card:nth-child(3)::before{background:rgba(245,158,11,.12)}
+.stat-card:nth-child(4)::before{background:rgba(16,185,129,.12)}
+.s-icon{font-size:1.3rem;margin-bottom:9px}
+.s-val{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;line-height:1}
+.s-lbl{color:var(--txt2);font-size:.76rem;margin-top:3px}
+/* SECTION */
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-h h2{font-family:'Playfair Display',serif;font-size:1.25rem}
+.see-all{color:var(--acc);font-size:.8rem;cursor:pointer;font-weight:600}
+/* SUBJECT CARDS */
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:13px}
+.sc{background:var(--card);border:1px solid var(--bdr);border-top:3px solid var(--sc,var(--acc));border-radius:var(--r);padding:18px 15px;cursor:pointer;transition:all .22s}
+.sc:hover{transform:translateY(-4px);box-shadow:0 14px 36px rgba(0,0,0,.32)}
+.sc:active{transform:scale(.97)}
+.sc-ico{font-size:1.9rem;margin-bottom:9px}
+.sc-nm{font-weight:700;font-size:.9rem;margin-bottom:3px}
+.sc-ct{font-size:.71rem;color:var(--txt2)}
+.sc-bar{margin-top:10px;height:3px;background:var(--bdr);border-radius:2px;overflow:hidden}
+.sc-fill{height:100%;border-radius:2px;background:var(--sc,var(--acc))}
+/* LAYOUT */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:18px}
+.card h3{font-family:'Playfair Display',serif;font-size:1rem;margin-bottom:12px}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:.68rem;font-weight:700;letter-spacing:.5px}
+.bb{background:rgba(0,212,255,.12);color:var(--acc)}
+.bg{background:rgba(16,185,129,.12);color:var(--ac4)}
+.by{background:rgba(245,158,11,.12);color:var(--ac3)}
+.br{background:rgba(244,63,94,.12);color:var(--ac5)}
+.bp{background:rgba(124,58,237,.12);color:#a78bfa}
+/* LVL TABS */
+.lvl-tabs{display:flex;gap:5px;margin-bottom:20px;background:var(--card);border-radius:30px;padding:4px;width:fit-content;max-width:100%;overflow-x:auto}
+.lvl-tab{padding:7px 16px;border-radius:24px;cursor:pointer;font-size:.82rem;font-weight:500;color:var(--txt2);transition:all .2s;white-space:nowrap;border:none;background:none}
+.lvl-tab.active{background:linear-gradient(135deg,var(--acc),var(--ac2));color:#fff;font-weight:700}
+/* TOPIC CARD */
+.tc{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:15px 17px;cursor:pointer;transition:all .2s;margin-bottom:9px;display:flex;align-items:center;gap:13px}
+.tc:hover{border-color:var(--acc);background:var(--card2);transform:translateX(3px)}
+.tc:active{transform:scale(.98)}
+.t-num{width:32px;height:32px;border-radius:8px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.73rem;font-weight:700;color:var(--txt2);flex-shrink:0}
+.t-ttl{font-size:.86rem;font-weight:600;margin-bottom:2px}
+.t-dsc{font-size:.71rem;color:var(--txt2)}
+.t-arr{margin-left:auto;color:var(--txt3);font-size:.88rem;flex-shrink:0}
+.tc:hover .t-arr{color:var(--acc)}
+/* QUIZ */
+.qw{max-width:700px;margin:0 auto}
+.qh{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.q-trk{flex:1;height:6px;background:var(--bdr);border-radius:3px;overflow:hidden;min-width:100px}
+.q-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--acc),var(--ac2));transition:width .4s}
+.q-tmr{font-family:'JetBrains Mono',monospace;font-size:.92rem;font-weight:700;color:var(--ac3)}
+.qc{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:24px;margin-bottom:14px}
+.q-txt{font-size:1rem;font-weight:500;line-height:1.7;margin-bottom:20px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.opt{padding:13px 15px;border-radius:var(--rs);border:1.5px solid var(--bdr);cursor:pointer;font-size:.85rem;font-weight:500;background:var(--bg3);color:var(--txt);transition:all .18s;text-align:left}
+.opt:hover{border-color:var(--acc);background:rgba(0,212,255,.06)}
+.opt:active{transform:scale(.97)}
+.opt.sel{border-color:var(--ac2);background:rgba(124,58,237,.12);color:#a78bfa}
+.opt.cor{border-color:var(--ac4);background:rgba(16,185,129,.12);color:var(--ac4)}
+.opt.wrg{border-color:var(--ac5);background:rgba(244,63,94,.1);color:var(--ac5)}
+.qnav{display:flex;gap:9px;justify-content:flex-end}
+.btn-a{padding:11px 22px;border-radius:var(--rs);background:linear-gradient(135deg,var(--acc),var(--ac2));border:none;color:#fff;cursor:pointer;font-size:.86rem;font-weight:700;transition:all .2s}
+.btn-a:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(0,212,255,.2)}
+.btn-a:active{transform:scale(.97)}
+.btn-o{padding:11px 22px;border-radius:var(--rs);border:1.5px solid var(--bdr);background:none;color:var(--txt);cursor:pointer;font-size:.86rem;font-weight:700;transition:all .2s}
+.btn-o:hover{border-color:var(--acc);color:var(--acc)}
+.btn-o:active{transform:scale(.97)}
+.res-card{text-align:center;padding:42px 26px;background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);display:none}
+.res-card.show{display:block;animation:fadeUp .4s}
+.res-sc{font-family:'Playfair Display',serif;font-size:4.5rem;font-weight:900;background:linear-gradient(135deg,var(--acc),var(--ac2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.res-lb{color:var(--txt2);font-size:.92rem;margin:7px 0 22px}
+/* PAST Q */
+.pq-filters{display:flex;gap:9px;margin-bottom:18px;flex-wrap:wrap}
+.pq-f{padding:7px 15px;border-radius:20px;background:var(--card);border:1px solid var(--bdr);color:var(--txt2);cursor:pointer;font-size:.8rem;font-weight:500;transition:all .2s}
+.pq-f.active{background:var(--acc);color:#000;border-color:var(--acc);font-weight:700}
+.pq-f:active{transform:scale(.96)}
+.pq-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:18px;margin-bottom:12px;cursor:pointer;transition:border-color .2s}
+.pq-card:hover{border-color:var(--acc)}
+.pq-row{display:flex;align-items:center;gap:7px;margin-bottom:9px;flex-wrap:wrap}
+.pq-q{font-size:.9rem;line-height:1.7;margin-bottom:13px}
+.pq-a{background:var(--bg3);border-left:3px solid var(--ac4);padding:11px 14px;border-radius:0 8px 8px 0;font-size:.83rem;color:var(--txt2);line-height:1.7;display:none}
+.pq-card.open .pq-a{display:block}
+.pq-ch{margin-left:auto;color:var(--txt3);font-size:.95rem;transition:transform .25s;flex-shrink:0}
+.pq-card.open .pq-ch{transform:rotate(180deg);color:var(--acc)}
+/* FLASHCARD */
+.fc-scene{perspective:1000px;height:250px;cursor:pointer;margin-bottom:14px}
+.fc-card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .5s}
+.fc-card.flip{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center}
+.fc-fr{background:var(--card);border:2px solid var(--acc)}
+.fc-bk{background:var(--card);border:2px solid var(--ac4);transform:rotateY(180deg)}
+.fc-lbl{font-size:.68rem;color:var(--txt2);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px}
+.fc-txt{font-size:1.05rem;font-weight:600;line-height:1.5}
+.fc-ans{color:var(--ac4)}
+/* AI TUTOR */
+.ai-wrap{display:flex;flex-direction:column;height:calc(100vh - 140px);min-height:400px;border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+.ai-head{display:flex;align-items:center;gap:13px;padding:14px 18px;background:var(--card);border-bottom:1px solid var(--bdr);flex-shrink:0;flex-wrap:wrap}
+.ai-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--ac2));display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:var(--ac4);display:inline-block;margin-right:4px}
+.chat-msgs{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 18px;background:var(--card2);display:flex;flex-direction:column;gap:13px}
+.chat-msgs::-webkit-scrollbar{width:3px}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:2px}
+.msg{display:flex;gap:9px;align-items:flex-start}
+.msg.user{flex-direction:row-reverse}
+.msg-av{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.msg.ai .msg-av{background:linear-gradient(135deg,var(--acc),var(--ac2))}
+.msg.user .msg-av{background:linear-gradient(135deg,var(--ac3),var(--ac5))}
+.msg-bub{max-width:78%;padding:11px 14px;border-radius:15px;font-size:.85rem;line-height:1.65;word-break:break-word}
+.msg.ai .msg-bub{background:var(--card);border:1px solid var(--bdr);border-top-left-radius:3px}
+.msg.user .msg-bub{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);border-top-right-radius:3px}
+.chat-in{display:flex;gap:9px;align-items:flex-end;padding:12px 15px;background:var(--card);border-top:1px solid var(--bdr);flex-shrink:0}
+.chat-in textarea{flex:1;background:var(--bg3);border:1px solid var(--bdr);border-radius:9px;padding:10px 13px;color:var(--txt);font-size:.86rem;resize:none;outline:none;min-height:42px;max-height:100px;transition:border .2s;line-height:1.5}
+.chat-in textarea:focus{border-color:var(--acc)}
+.send-btn{width:42px;height:42px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--ac2));border:none;color:#fff;cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .2s}
+.send-btn:hover{transform:scale(1.07)}
+.send-btn:active{transform:scale(.95)}
+.typing{display:flex;gap:4px;align-items:center;padding:2px 0}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--acc);animation:bnc 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+@keyframes bnc{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+/* LEADERBOARD */
+.lb-i{display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:1px solid var(--bdr)}
+.lb-i:last-child{border-bottom:none}
+.lb-r{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;flex-shrink:0}
+.r1{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#000}
+.r2{background:linear-gradient(135deg,#94a3b8,#64748b);color:#fff}
+.r3{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff}
+.rn{background:var(--bg3);color:var(--txt2)}
+.lb-nm{flex:1;font-size:.85rem;font-weight:600}
+.lb-xp{font-family:'JetBrains Mono',monospace;font-size:.84rem;color:var(--acc);font-weight:700}
+/* PROGRESS RING */
+.ring-w{position:relative;width:78px;height:78px}
+.ring-w svg{transform:rotate(-90deg)}
+.ring-w circle{fill:none}
+.ring-bg{stroke:var(--bdr);stroke-width:5}
+.ring-fg{stroke-dasharray:220;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset 1s}
+.ring-t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:700}
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);z-index:500;display:flex;align-items:center;justify-content:center;padding:14px;opacity:0;visibility:hidden;transition:all .28s}
+.modal-ov.open{opacity:1;visibility:visible}
+.modal{background:var(--card);border:1px solid var(--bdr);border-radius:18px;padding:26px;max-width:640px;width:100%;max-height:80vh;overflow-y:auto;position:relative;transform:scale(.9);transition:transform .28s}
+.modal-ov.open .modal{transform:scale(1)}
+.modal h2{font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:5px}
+.modal p{color:var(--txt2);font-size:.86rem;line-height:1.7;margin-bottom:12px}
+.modal-x{position:absolute;top:13px;right:13px;width:30px;height:30px;border-radius:50%;background:var(--bg3);border:1px solid var(--bdr);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--txt2);transition:all .2s}
+.modal-x:hover{background:var(--ac5);color:#fff}
+.tb{font-size:.88rem;line-height:1.8}
+.tb h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--acc);margin:18px 0 7px}
+.tb h3:first-child{margin-top:0}
+.tb p{color:var(--txt2);margin-bottom:11px}
+.tb ul{padding-left:17px;color:var(--txt2);margin-bottom:11px}
+.tb li{margin-bottom:4px}
+.formula{background:var(--bg3);border:1px solid var(--bdr);border-radius:7px;padding:11px 14px;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--ac3);margin:9px 0}
+/* BOTTOM NAV */
+.bot-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:150;background:var(--bg2);border-top:1px solid var(--bdr);padding:5px 0 10px}
+.bn-items{display:flex;justify-content:space-around;align-items:center}
+.bn-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 8px;border-radius:9px;cursor:pointer;color:var(--txt3);font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;transition:all .18s;border:none;background:none;min-width:52px}
+.bn-item .bni{font-size:1.15rem;line-height:1}
+.bn-item.active{color:var(--acc)}
+.bn-item:active{transform:scale(.9)}
+/* Q LIST ITEM */
+.qli{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--bdr)}
+.qli:last-child{border-bottom:none}
+.q-ico{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0}
+.q-info .q-t{font-size:.84rem;font-weight:600;margin-bottom:2px}
+.q-info .q-m{font-size:.7rem;color:var(--txt2)}
+.q-sc{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:700}
+/* ACT CHART */
+.act-chart{display:flex;align-items:flex-end;gap:7px;height:88px;padding:8px 0 0}
+.act-bar{flex:1;border-radius:3px 3px 0 0;min-height:4px}
+.act-days{display:flex;justify-content:space-between;padding:5px 0 0}
+.act-day{flex:1;text-align:center;font-size:.66rem;color:var(--txt2)}
+/* BREADCRUMB */
+.breadcrumb{display:flex;align-items:center;gap:5px;color:var(--txt2);font-size:.8rem;margin-bottom:18px;cursor:pointer}
+.breadcrumb:hover{color:var(--acc)}
+/* RESPONSIVE */
+@media(max-width:1080px){.stats-grid{grid-template-columns:repeat(2,1fr)}.three-col{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding:68px 14px 88px}
+  .hamburger{display:flex}
+  .bot-nav{display:block}
+  .two-col{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr}
+  .topbar h1{font-size:1.4rem}
+  .topbar-r{width:100%}
+  .srch{flex:1}
+  .srch input{width:100%}
+  .ai-wrap{height:calc(100vh - 175px)}
+  .msg-bub{max-width:88%}
+  .sg{grid-template-columns:repeat(2,1fr)}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .qh{gap:9px}
+  .q-trk{order:3;width:100%;margin:0}
+}
+@media(max-width:460px){
+  .main{padding:62px 11px 85px}
+  .s-val{font-size:1.55rem}
+  .topbar h1{font-size:1.2rem}
+  .res-sc{font-size:3.2rem}
+  .qnav{flex-direction:row}
+  .qnav button{flex:1}
+  .modal{padding:18px 14px}
+  .fc-scene{height:210px}
+  .three-col{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="sb-ov" id="sbOv" onclick="closeSB()"></div>
+<button class="hamburger" onclick="toggleSB()">&#9776;</button>
+
+<div id="app">
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-logo">OX-Bridge</div>
+    <div class="sb-sub">Learning Platform</div>
+    <div class="nav-sec">
+      <div class="nav-lbl">Main</div>
+      <button class="nav-item active" onclick="gp('dashboard',this)"><span class="nav-icon">&#9889;</span>Dashboard</button>
+      <button class="nav-item" onclick="gp('subjects',this)"><span class="nav-icon">&#128218;</span>Subjects</button>
+      <button class="nav-item" onclick="gp('topics',this)"><span class="nav-icon">&#128194;</span>Topics</button>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-lbl">Practice</div>
+      <button class="nav-item" onclick="gp('quiz',this)"><span class="nav-icon">&#129504;</span>Quizzes</button>
+      <button class="nav-item" onclick="gp('pastq',this)"><span class="nav-icon">&#128221;</span>Past Questions</button>
+      <button class="nav-item" onclick="gp('flash',this)"><span class="nav-icon">&#127183;</span>Flashcards</button>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-lbl">Tools</div>
+      <button class="nav-item" onclick="gp('aitutor',this)"><span class="nav-icon">&#129302;</span>AI Tutor</button>
+      <button class="nav-item" onclick="gp('leaderboard',this)"><span class="nav-icon">&#127942;</span>Leaderboard</button>
+      <button class="nav-item" onclick="gp('progress',this)"><span class="nav-icon">&#128202;</span>My Progress</button>
+    </div>
+    <div class="sb-bot">
+      <div class="sb-av">OX</div>
+      <div class="sb-info"><div class="sb-name">OX-Bridge</div><div class="sb-lvl">&#9889; Learning Platform</div></div>
+      <div class="theme-btn" onclick="toggleTheme()" id="themeBtn">&#127769;</div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="topbar">
+        <div><h1>Good <span id="greetTime">Morning</span> &#128075;</h1><p style="color:var(--txt2);font-size:.8rem;margin-top:3px">Ready to learn something new today?</p></div>
+        <div class="topbar-r">
+          <div class="srch"><span style="color:var(--txt2)">&#128269;</span><input placeholder="Search topics, subjects..."></div>
+          <div class="ico-btn">&#128276;<div class="ndot"></div></div>
+          <div class="ico-btn" onclick="toggleTheme()" id="topTheme">&#127769;</div>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="s-icon">&#9889;</div><div class="s-val" id="sXP">1,240</div><div class="s-lbl">Total XP Earned</div></div>
+        <div class="stat-card"><div class="s-icon">&#9989;</div><div class="s-val" id="sQZ">47</div><div class="s-lbl">Quizzes Completed</div></div>
+        <div class="stat-card"><div class="s-icon">&#128293;</div><div class="s-val">12</div><div class="s-lbl">Day Streak</div></div>
+        <div class="stat-card"><div class="s-icon">&#127885;</div><div class="s-val">86%</div><div class="s-lbl">Avg. Score</div></div>
+      </div>
+      <div class="two-col">
+        <div>
+          <div class="sec-h"><h2>Your Subjects</h2><span class="see-all" onclick="gp('subjects',null)">See All &#8594;</span></div>
+          <div class="sg" id="dashSubj"></div>
+        </div>
+        <div>
+          <div class="sec-h"><h2>Recent Quizzes</h2></div>
+          <div class="card" id="dashQuiz"></div>
+          <div class="sec-h" style="margin-top:18px"><h2>&#127942; Top Students</h2></div>
+          <div class="card" id="dashLB"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBJECTS -->
+    <div class="page" id="page-subjects">
+      <div class="topbar"><h1>All Subjects</h1></div>
+      <div class="lvl-tabs" id="subjTabs">
+        <button class="lvl-tab active" onclick="switchLvl('secondary',this)">&#127979; Secondary</button>
+        <button class="lvl-tab" onclick="switchLvl('senior',this)">&#127891; Senior</button>
+        <button class="lvl-tab" onclick="switchLvl('university',this)">&#127963; University</button>
+      </div>
+      <div class="sg" id="allSubj" style="grid-template-columns:repeat(auto-fill,minmax(185px,1fr))"></div>
+    </div>
+
+    <!-- TOPICS -->
+    <div class="page" id="page-topics">
+      <div class="topbar"><h1>Topics &amp; Lessons</h1></div>
+      <div id="topicHome"></div>
+      <div id="topicDetail" style="display:none">
+        <div class="breadcrumb" onclick="backTopics()">&#8592; Subjects / <span id="topicSubjName" style="color:var(--txt);margin-left:3px"></span></div>
+        <div id="topicContent"></div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="page" id="page-quiz">
+      <div class="topbar"><h1>Quiz Centre</h1></div>
+      <div id="quizSel">
+        <div class="two-col">
+          <div><div class="sec-h"><h2>Choose Subject</h2></div><div class="sg" id="quizSubj"></div></div>
+          <div><div class="sec-h"><h2>Quick Stats</h2></div>
+            <div class="card">
+              <div class="qli"><div class="q-ico" style="background:rgba(0,212,255,.1)">&#129504;</div><div class="q-info"><div class="q-t">Total Questions</div><div class="q-m">In database</div></div><div class="q-sc" style="color:var(--acc)">850+</div></div>
+              <div class="qli"><div class="q-ico" style="background:rgba(16,185,129,.1)">&#9989;</div><div class="q-info"><div class="q-t">Quizzes Taken</div><div class="q-m">Your history</div></div><div class="q-sc" style="color:var(--ac4)" id="qTaken">47</div></div>
+              <div class="qli"><div class="q-ico" style="background:rgba(245,158,11,.1)">&#11088;</div><div class="q-info"><div class="q-t">Best Score</div><div class="q-m">All time</div></div><div class="q-sc" style="color:var(--ac3)">100%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="quizActive" style="display:none">
+        <div class="qw">
+          <div class="qh">
+            <div><div style="font-size:.72rem;color:var(--txt2)">Question</div><div style="font-weight:700" id="qNum">1/10</div></div>
+            <div class="q-trk"><div class="q-fill" id="qProg" style="width:10%"></div></div>
+            <div class="q-tmr" id="qTimer">02:00</div>
+          </div>
+          <div class="qc"><div class="q-txt" id="qText"></div><div class="opts" id="qOpts"></div></div>
+          <div class="qnav"><button class="btn-o" onclick="skipQ()">Skip</button><button class="btn-a" id="qNext" onclick="nextQ()">Next &#8594;</button></div>
+        </div>
+      </div>
+      <div id="quizRes" class="res-card">
+        <div style="font-size:2.5rem;margin-bottom:11px">&#127881;</div>
+        <div class="res-sc" id="rScore">0%</div>
+        <div class="res-lb" id="rLbl">Keep Practicing!</div>
+        <div style="display:flex;gap:9px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+          <button class="btn-o" onclick="retakeQ()">&#8635; Retake</button>
+          <button class="btn-a" onclick="exitQ()">Back to Subjects</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAST Q -->
+    <div class="page" id="page-pastq">
+      <div class="topbar"><h1>Past Questions &amp; Answers</h1></div>
+      <div class="pq-filters" id="pqFilters"></div>
+      <div id="pqList"></div>
+    </div>
+
+    <!-- FLASHCARDS -->
+    <div class="page" id="page-flash">
+      <div class="topbar"><h1>Flashcards</h1></div>
+      <div style="max-width:540px;margin:0 auto">
+        <div class="fc-scene" onclick="flipCard()">
+          <div class="fc-card" id="fcCard">
+            <div class="fc-face fc-fr"><div class="fc-lbl">Question</div><div class="fc-txt" id="fcQ"></div></div>
+            <div class="fc-face fc-bk"><div class="fc-lbl">Answer</div><div class="fc-txt fc-ans" id="fcA"></div></div>
+          </div>
+        </div>
+        <p style="text-align:center;color:var(--txt2);font-size:.78rem;margin-bottom:13px">Tap card to reveal answer</p>
+        <div style="display:flex;gap:9px;justify-content:center;margin-bottom:22px">
+          <button class="btn-o" onclick="fcPrev()">&#8592; Prev</button>
+          <button class="btn-o" id="fcCount" style="pointer-events:none;min-width:65px">1/5</button>
+          <button class="btn-a" onclick="fcNext()">Next &#8594;</button>
+        </div>
+        <div class="sec-h"><h2>Choose Subject</h2></div>
+        <div class="sg" id="fcSubj" style="grid-template-columns:repeat(auto-fill,minmax(145px,1fr))"></div>
+      </div>
+    </div>
+
+    <!-- AI TUTOR -->
+    <div class="page" id="page-aitutor">
+      <div class="topbar"><h1>AI Tutor</h1><span class="badge bg">&#9889; Powered by Ox-bridge technology</span></div>
+      <div class="ai-wrap">
+        <div class="ai-head">
+          <div class="ai-av">&#129302;</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:.92rem">OX AI Tutor</div>
+            <div style="font-size:.76rem;color:var(--txt2)"><span class="ai-dot"></span>Online &#8212; Powered by Groq AI</div>
+          </div>
+          <select id="tutorLvl" style="background:var(--bg3);border:1px solid var(--bdr);border-radius:7px;padding:5px 9px;color:var(--txt);font-size:.78rem;outline:none;cursor:pointer">
+            <option value="secondary">Secondary</option>
+            <option value="senior">Senior</option>
+            <option value="university">University</option>
+          </select>
+        </div>
+        <div class="chat-msgs" id="chatMsgs">
+          <div class="msg ai"><div class="msg-av">&#129302;</div><div class="msg-bub">Hello! I am your OX-Bridge AI Tutor powered by ox-bridge AI. I can explain any subject &#8212; Mathematics, Science, English, History, Geography, Biology, Chemistry, Physics, Computer Science, Economics, and more. Ask me anything! &#128218;</div></div>
+          <div class="msg ai"><div class="msg-av">&#129302;</div><div class="msg-bub">Try asking: <b style="color:var(--acc)">"Explain photosynthesis"</b>, <b style="color:var(--acc)">"Solve quadratic equations"</b>, or <b style="color:var(--acc)">"What caused World War 2?"</b></div></div>
+        </div>
+        <div class="chat-in">
+          <textarea id="chatInput" placeholder="Ask your AI tutor anything..." rows="1" onkeydown="chatKey(event)"></textarea>
+          <button class="send-btn" onclick="sendMsg()">&#10148;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="page" id="page-leaderboard">
+      <div class="topbar"><h1>Leaderboard</h1></div>
+      <div class="two-col">
+        <div class="card"><h3>&#127942; Top Students This Week</h3><div id="lbFull"></div></div>
+        <div>
+          <div class="card" style="margin-bottom:18px;text-align:center">
+            <h3>&#128200; Your Ranking</h3>
+            <div style="font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;background:linear-gradient(135deg,var(--ac3),var(--ac5));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">#4</div>
+            <div style="color:var(--txt2);font-size:.8rem">out of 286 students</div>
+            <div style="margin-top:10px" class="badge by">&#11088; Top 5%</div>
+          </div>
+          <div class="card"><h3>&#127894; Your Badges</h3><div id="bdgs" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:4px"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="page" id="page-progress">
+      <div class="topbar"><h1>My Progress</h1></div>
+      <div class="three-col">
+        <div class="card" style="text-align:center"><h3>Mathematics</h3>
+          <div class="ring-w" style="margin:13px auto"><svg width="78" height="78" viewBox="0 0 78 78"><circle class="ring-bg" cx="39" cy="39" r="34"/><circle class="ring-fg" cx="39" cy="39" r="34" stroke="var(--acc)" style="stroke-dashoffset:53"/></svg><div class="ring-t" style="color:var(--acc)">75%</div></div>
+          <div style="color:var(--txt2);font-size:.76rem">75/100 topics</div></div>
+        <div class="card" style="text-align:center"><h3>Science</h3>
+          <div class="ring-w" style="margin:13px auto"><svg width="78" height="78" viewBox="0 0 78 78"><circle class="ring-bg" cx="39" cy="39" r="34"/><circle class="ring-fg" cx="39" cy="39" r="34" stroke="var(--ac4)" style="stroke-dashoffset:86"/></svg><div class="ring-t" style="color:var(--ac4)">61%</div></div>
+          <div style="color:var(--txt2);font-size:.76rem">61/100 topics</div></div>
+        <div class="card" style="text-align:center"><h3>English</h3>
+          <div class="ring-w" style="margin:13px auto"><svg width="78" height="78" viewBox="0 0 78 78"><circle class="ring-bg" cx="39" cy="39" r="34"/><circle class="ring-fg" cx="39" cy="39" r="34" stroke="var(--ac3)" style="stroke-dashoffset:21"/></svg><div class="ring-t" style="color:var(--ac3)">90%</div></div>
+          <div style="color:var(--txt2);font-size:.76rem">90/100 topics</div></div>
+      </div>
+      <div class="card"><h3>&#128197; Weekly Study Activity</h3><div class="act-chart" id="actChart"></div><div class="act-days"><div class="act-day">Mon</div><div class="act-day">Tue</div><div class="act-day">Wed</div><div class="act-day">Thu</div><div class="act-day">Fri</div><div class="act-day">Sat</div><div class="act-day">Sun</div></div></div>
+    </div>
+
+  </main>
+
+  <nav class="bot-nav">
+    <div class="bn-items">
+      <button class="bn-item active" onclick="bnGo('dashboard',this)"><span class="bni">&#9889;</span>Home</button>
+      <button class="bn-item" onclick="bnGo('subjects',this)"><span class="bni">&#128218;</span>Subjects</button>
+      <button class="bn-item" onclick="bnGo('quiz',this)"><span class="bni">&#129504;</span>Quiz</button>
+      <button class="bn-item" onclick="bnGo('aitutor',this)"><span class="bni">&#129302;</span>AI</button>
+      <button class="bn-item" onclick="bnGo('pastq',this)"><span class="bni">&#128221;</span>Past Q</button>
+    </div>
+  </nav>
+</div>
+
+<div class="modal-ov" id="topicModal">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal()">&#10005;</button>
+    <div id="modalBody"></div>
+    <div style="display:flex;gap:9px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn-a" onclick="askAI()">&#129302; Ask AI Tutor</button>
+      <button class="btn-o" onclick="modalQuiz()">&#129504; Take Quiz</button>
+      <button class="btn-o" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// GROQ API KEY — paste your key here
+// Get free key at: https://console.groq.com
+// ============================================================
+const GROQ_KEY  = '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';
+const GROQ_MDL = 'llama-3.3-70b-versatile';
+
+// DATA
+const SUBJ={
+  secondary:[
+    {id:'math',name:'Mathematics',   icon:'📐',sc:'#00d4ff',topics:24,desc:'Algebra, Geometry, Numbers'},
+    {id:'sci', name:'Basic Science', icon:'🔬',sc:'#10b981',topics:18,desc:'Physics, Chemistry, Biology'},
+    {id:'eng', name:'English',       icon:'📖',sc:'#f59e0b',topics:20,desc:'Grammar, Comprehension, Writing'},
+    {id:'hist',name:'History',       icon:'🏛️',sc:'#f43f5e',topics:16,desc:'Ancient, Medieval, Modern'},
+    {id:'geo', name:'Geography',     icon:'🌍',sc:'#8b5cf6',topics:15,desc:'Physical & Human Geography'},
+    {id:'cs',  name:'Computer Studies',icon:'💻',sc:'#a78bfa',topics:14,desc:'Basics, Programming, Internet'},
+    {id:'lit', name:'Literature',    icon:'📜',sc:'#fb923c',topics:12,desc:'Poetry, Prose, Drama'},
+    {id:'gov', name:'Civic Education',icon:'⚖️',sc:'#60a5fa',topics:10,desc:'Rights, Democracy, Government'},
+  ],
+  senior:[
+    {id:'math',name:'Mathematics',icon:'📐',sc:'#00d4ff',topics:32,desc:'Calculus, Statistics, Trig'},
+    {id:'phy', name:'Physics',    icon:'⚛️',sc:'#4ecdc4',topics:28,desc:'Mechanics, Waves, Electricity'},
+    {id:'chem',name:'Chemistry',  icon:'🧪',sc:'#ff6b6b',topics:26,desc:'Organic, Inorganic, Physical'},
+    {id:'bio', name:'Biology',    icon:'🧬',sc:'#06d6a0',topics:24,desc:'Cell Biology, Genetics, Ecology'},
+    {id:'eng', name:'English',    icon:'📖',sc:'#f59e0b',topics:20,desc:'Literature, Language, Essay'},
+    {id:'eco', name:'Economics',  icon:'💰',sc:'#34d399',topics:22,desc:'Micro, Macro, Trade'},
+    {id:'gov', name:'Government', icon:'⚖️',sc:'#60a5fa',topics:18,desc:'Politics, Democracy, Law'},
+    {id:'geo', name:'Geography',  icon:'🌍',sc:'#8b5cf6',topics:20,desc:'Physical & Economic Geo'},
+  ],
+  university:[
+    {id:'math',name:'Calculus & Analysis',   icon:'📐',sc:'#00d4ff',topics:40,desc:'Differential, Integral'},
+    {id:'phy', name:'Quantum Physics',        icon:'⚛️',sc:'#4ecdc4',topics:36,desc:'QM, Relativity'},
+    {id:'chem',name:'Organic Chemistry',      icon:'🧪',sc:'#ff6b6b',topics:34,desc:'Reactions, Mechanisms'},
+    {id:'bio', name:'Molecular Biology',      icon:'🧬',sc:'#06d6a0',topics:32,desc:'DNA, Proteins'},
+    {id:'cs',  name:'Computer Science',       icon:'💻',sc:'#a78bfa',topics:44,desc:'Algorithms, AI, DS'},
+    {id:'eco', name:'Economics',              icon:'💰',sc:'#34d399',topics:38,desc:'Econometrics, Trade'},
+    {id:'eng', name:'Advanced English',       icon:'📖',sc:'#f59e0b',topics:30,desc:'Academic Writing'},
+    {id:'geo', name:'Environmental Science',  icon:'🌍',sc:'#8b5cf6',topics:28,desc:'Climate, Ecosystems'},
+  ],
+};
+
+const TOPICS={
+  math:[
+    {title:'Number System & Sets',t:'Natural numbers, integers, rational & irrational',c:'<h3>Number Systems</h3><p><b>Natural (N):</b> {1,2,3,...}<br><b>Integers (Z):</b> {...-2,-1,0,1,2,...}<br><b>Rational (Q):</b> p/q where q!=0<br><b>Irrational:</b> cannot be a fraction e.g. √2, π</p><h3>Sets</h3><div class="formula">|A∪B| = |A| + |B| − |A∩B|</div>'},
+    {title:'Linear Equations',t:'Solving equations and inequalities',c:'<h3>Form: ax + b = c</h3><div class="formula">x = (c − b) / a</div><h3>Simultaneous Equations</h3><div class="formula">2x + y = 8<br>x − y = 1<br>Add → 3x=9 → x=3, y=2</div>'},
+    {title:'Quadratic Equations',t:'Factoring, quadratic formula, discriminant',c:'<h3>Standard Form: ax² + bx + c = 0</h3><h3>Quadratic Formula</h3><div class="formula">x = (−b ± √(b²−4ac)) / 2a</div><h3>Discriminant Δ</h3><div class="formula">Δ>0: two real roots<br>Δ=0: one root<br>Δ&lt;0: no real roots</div>'},
+    {title:'Geometry — Angles',t:'Types of angles, triangles, parallel lines',c:'<ul><li>Acute &lt; 90°</li><li>Right = 90°</li><li>Obtuse: 90°–180°</li></ul><div class="formula">Supplementary: A+B=180°<br>Triangle angles sum = 180°</div>'},
+    {title:'Statistics & Probability',t:'Mean, median, mode, probability',c:'<div class="formula">Mean = Sum/n<br>Median = middle value<br>Mode = most frequent</div><h3>Probability</h3><div class="formula">P(A) = Favourable/Total<br>P(A)+P(A\')=1</div>'},
+  ],
+  phy:[
+    {title:"Newton's Laws",t:'Inertia, F=ma, action-reaction',c:'<h3>First Law</h3><p>Objects stay at rest or constant velocity unless acted on by net force.</p><h3>Second Law</h3><div class="formula">F = ma</div><h3>Third Law</h3><p>Every action has equal and opposite reaction.</p>'},
+    {title:'Waves & Sound',t:'Frequency, wavelength, wave speed',c:'<div class="formula">v = fλ (speed = frequency × wavelength)<br>T = 1/f</div><p>Speed of sound ≈ 340 m/s in air.</p>'},
+    {title:"Ohm's Law & Electricity",t:"V=IR, circuits, power",c:'<div class="formula">V = IR<br>P = IV = I²R = V²/R</div><h3>Series</h3><div class="formula">R_total = R₁+R₂+R₃</div>'},
+  ],
+  chem:[
+    {title:'Atomic Structure',t:'Protons, neutrons, electrons, shells',c:'<div class="formula">Atomic No. (Z) = protons<br>Mass No. (A) = protons+neutrons<br>Neutrons = A−Z</div><p>Shells: 2, 8, 18, 32 electrons max.</p>'},
+    {title:'Chemical Bonding',t:'Ionic, covalent, metallic bonds',c:'<p><b>Ionic:</b> electron transfer<br><b>Covalent:</b> electron sharing<br><b>Metallic:</b> delocalized electron sea</p><div class="formula">EN diff &gt;1.7 → Ionic<br>0.5–1.7 → Polar covalent<br>&lt;0.5 → Non-polar</div>'},
+    {title:'Acids, Bases & pH',t:'pH scale, neutralization reactions',c:'<div class="formula">pH 0–6: Acid<br>pH 7: Neutral<br>pH 8–14: Base</div><h3>Neutralization</h3><div class="formula">HCl + NaOH → NaCl + H₂O</div>'},
+  ],
+  bio:[
+    {title:'Cell Biology',t:'Cell structure and organelles',c:'<p><b>Prokaryotic:</b> no nucleus (bacteria)<br><b>Eukaryotic:</b> has nucleus</p><ul><li><b>Nucleus:</b> DNA, control centre</li><li><b>Mitochondria:</b> ATP production</li><li><b>Ribosome:</b> protein synthesis</li><li><b>Chloroplast:</b> photosynthesis</li></ul>'},
+    {title:'Photosynthesis',t:'Light reaction, Calvin cycle, chlorophyll',c:'<div class="formula">6CO₂ + 6H₂O + Light → C₆H₁₂O₆ + 6O₂</div><p><b>Light-dependent:</b> thylakoid → ATP, NADPH, O₂<br><b>Calvin Cycle:</b> stroma → glucose</p>'},
+    {title:'Genetics & DNA',t:'DNA structure, base pairs, inheritance',c:'<p>DNA double helix — bases: A-T and G-C.</p><div class="formula">BB or Bb = dominant phenotype<br>bb = recessive phenotype</div>'},
+  ],
+  eng:[
+    {title:'Parts of Speech',t:'Nouns, verbs, adjectives, adverbs',c:'<ul><li><b>Noun:</b> person/place/thing</li><li><b>Verb:</b> action or state</li><li><b>Adjective:</b> describes noun</li><li><b>Adverb:</b> modifies verb</li><li><b>Conjunction:</b> connects (and, but)</li><li><b>Preposition:</b> relation (in, on)</li></ul>'},
+    {title:'Literary Devices',t:'Simile, metaphor, personification',c:'<ul><li><b>Simile:</b> "fast as lightning"</li><li><b>Metaphor:</b> "Life is a journey"</li><li><b>Personification:</b> "The wind whispered"</li><li><b>Alliteration:</b> "Peter Piper picked"</li><li><b>Hyperbole:</b> "I told you a million times"</li></ul>'},
+  ],
+  hist:[
+    {title:'World War I (1914–1918)',t:'MAIN causes, trigger, outcomes',c:'<h3>MAIN Causes</h3><ul><li><b>M</b>ilitarism — arms race</li><li><b>A</b>lliances — Triple Alliance vs Entente</li><li><b>I</b>mperialism — colony competition</li><li><b>N</b>ationalism — Balkan tensions</li></ul><p>Trigger: Assassination of Archduke Franz Ferdinand, June 28 1914.</p><p>17 million deaths. Treaty of Versailles 1919.</p>'},
+  ],
+  geo:[
+    {title:"Earth's Structure",t:'Core, mantle, crust, tectonic plates',c:'<ul><li><b>Inner Core:</b> solid iron/nickel ~5000°C</li><li><b>Outer Core:</b> liquid iron, magnetic field</li><li><b>Mantle:</b> semi-solid, drives plate movement</li><li><b>Crust:</b> continental (granite) & oceanic (basalt)</li></ul><div class="formula">Convergent→mountains | Divergent→rifts | Transform→earthquakes</div>'},
+  ],
+  cs:[
+    {title:'Intro to Programming',t:'Variables, conditions, loops',c:'<div class="formula">int age = 16;<br>String name = "OX";<br>bool pass = true;</div><h3>Condition</h3><div class="formula">if(age>=18){print("Adult");}else{print("Minor");}</div><h3>Loop</h3><div class="formula">for(int i=0;i&lt;5;i++){print(i);}</div>'},
+  ],
+  eco:[
+    {title:'Supply & Demand',t:'Market equilibrium, price mechanism',c:'<p><b>Demand:</b> price up → qty demanded down.<br><b>Supply:</b> price up → qty supplied up.</p><div class="formula">Equilibrium: Qd = Qs<br>Surplus: Qs&gt;Qd → price falls<br>Shortage: Qd&gt;Qs → price rises</div>'},
+  ],
+  gov:[
+    {title:'Democracy & Government',t:'Types of government, rights, elections',c:'<ul><li><b>Democracy:</b> power through elections</li><li><b>Monarchy:</b> ruled by king/queen</li><li><b>Republic:</b> elected head of state</li><li><b>Dictatorship:</b> single absolute ruler</li></ul><p>Pillars: free elections, rule of law, human rights, independent judiciary, free press.</p>'},
+  ],
+};
+
+const QUIZ_DB={
+  math:[
+    {q:'Solve: 2x+6=14',opts:['x=3','x=4','x=7','x=2'],a:1},
+    {q:'Quadratic formula?',opts:['(-b±√(b²+4ac))/2a','(-b±√(b²-4ac))/2a','(b±√(b²-4ac))/2a','(-b±√(b²-4ac))/a'],a:1},
+    {q:'Sum of angles in a triangle?',opts:['90°','270°','180°','360°'],a:2},
+    {q:"If P(A)=0.4, P(A')=?",opts:['0.4','0.5','0.6','0.8'],a:2},
+    {q:'Solve x²-5x+6=0',opts:['x=2 or 3','x=-2 or -3','x=1 or 6','x=-1 or 6'],a:0},
+    {q:'Mean of 4,7,9,12,18?',opts:['9','10','11','8'],a:1},
+    {q:'Discriminant <0 means?',opts:['Two real roots','One root','No real roots','Infinite roots'],a:2},
+    {q:'√144=?',opts:['11','12','13','14'],a:1},
+    {q:'Empty set is called?',opts:['Universal','Singleton','Empty/Null','Power'],a:2},
+    {q:'Area of circle radius r?',opts:['2πr','πr²','πd','2πr²'],a:1},
+  ],
+  phy:[
+    {q:"Newton's 2nd Law: F=?",opts:['mv','ma','m/a','m+a'],a:1},
+    {q:'Unit of force?',opts:['Watt','Joule','Newton','Pascal'],a:2},
+    {q:'Speed of sound in air?',opts:['300m/s','340m/s','500m/s','3×10⁸m/s'],a:1},
+    {q:'Wave speed formula?',opts:['v=f/λ','v=fλ','v=λ/f','v=2fλ'],a:1},
+    {q:'Action-reaction is which Law?',opts:['First','Second','Third','Fourth'],a:2},
+    {q:'Frequency unit?',opts:['Meters','Seconds','Hertz','Newtons'],a:2},
+    {q:'KE formula?',opts:['KE=mv','KE=½mv²','KE=mgh','KE=Fd'],a:1},
+    {q:'V=IR is?',opts:["Newton's Law","Ohm's Law","Faraday's Law","Boyle's Law"],a:1},
+    {q:'Power = Work / ?',opts:['Distance','Time','Force','Mass'],a:1},
+    {q:'SI unit of energy?',opts:['Newton','Watt','Joule','Pascal'],a:2},
+  ],
+  chem:[
+    {q:'Atomic number = ?',opts:['Mass No.','Neutrons','Protons','Electrons'],a:2},
+    {q:'Formula for water?',opts:['H₂O₂','HO','H₂O','H₃O'],a:2},
+    {q:'Ionic bond = ___ of electrons',opts:['Sharing','Transfer','Splitting','Doubling'],a:1},
+    {q:'Covalent bond = ___ of electrons',opts:['Transfer','Losing','Sharing','Gaining'],a:2},
+    {q:'pH of neutral solution?',opts:['0','7','14','10'],a:1},
+    {q:'Periodic table organised by?',opts:['Atomic mass','Atomic number','Alphabetical','Density'],a:1},
+    {q:'CO₂ is?',opts:['Carbon oxide','Carbon monoxide','Carbon dioxide','Carbon trioxide'],a:2},
+    {q:'Acid has pH?',opts:['>7','=7','<7','=14'],a:2},
+    {q:'A+B→AB is?',opts:['Decomposition','Displacement','Synthesis','Neutralization'],a:2},
+    {q:'Electrons in first shell max?',opts:['4','6','2','8'],a:2},
+  ],
+  bio:[
+    {q:'Powerhouse of the cell?',opts:['Nucleus','Ribosome','Mitochondria','Chloroplast'],a:2},
+    {q:'Photosynthesis produces?',opts:['CO₂ & water','Glucose & oxygen','ATP only','Nitrogen'],a:1},
+    {q:'DNA stands for?',opts:['Deoxyribonucleic Acid','Deoxyribose Natural Acid','Double Nucleic Acid','Direct Natural Acid'],a:0},
+    {q:'Protein synthesis at?',opts:['Mitochondria','Nucleus','Ribosome','Golgi body'],a:2},
+    {q:'Basic unit of life?',opts:['Tissue','Organ','Cell','Molecule'],a:2},
+    {q:'Prokaryotes lack?',opts:['Cell wall','DNA','Membrane nucleus','Ribosomes'],a:2},
+    {q:'Oxygen carrier in blood?',opts:['White cells','Platelets','Red cells','Plasma'],a:2},
+    {q:'Mitosis gives?',opts:['4 haploid cells','2 identical cells','2 different cells','Gametes'],a:1},
+    {q:'Chlorophyll found in?',opts:['Mitochondria','Nucleus','Ribosome','Chloroplast'],a:3},
+    {q:'Base A pairs with?',opts:['G','C','T','U'],a:2},
+  ],
+  eng:[
+    {q:'Correct sentence?',opts:['He go to school.','He goes to school.','He going.','He gone.'],a:1},
+    {q:'Noun you can touch?',opts:['Abstract','Concrete','Proper','Collective'],a:1},
+    {q:'"Sun is a ball of fire" is?',opts:['Simile','Alliteration','Metaphor','Personification'],a:2},
+    {q:'Which is an adverb?',opts:['Beautiful','Quickly','Dog','Blue'],a:1},
+    {q:'Plural of "child"?',opts:['Childs','Childrens','Children','Childies'],a:2},
+    {q:'"Sings like an angel" is?',opts:['Metaphor','Simile','Hyperbole','Onomatopoeia'],a:1},
+    {q:'Word joining clauses?',opts:['Preposition','Conjunction','Pronoun','Article'],a:1},
+    {q:'Synonym of "happy"?',opts:['Sad','Angry','Joyful','Tired'],a:2},
+    {q:'Past tense of "run"?',opts:['Runned','Running','Ran','Runs'],a:2},
+    {q:'Question ends with?',opts:['.','!','?',','],a:2},
+  ],
+};
+
+const PAST_QS=[
+  {s:'math',y:'2023',lv:'secondary',q:'If 3x−7=14, find x.',a:'3x=21 → x=7'},
+  {s:'math',y:'2022',lv:'secondary',q:'Simplify: (2x²)(3x³)',a:'6x⁵'},
+  {s:'math',y:'2023',lv:'senior',   q:'Roots of x²−7x+10=0?',a:'(x−2)(x−5)=0 → x=2 or x=5'},
+  {s:'phy', y:'2023',lv:'senior',   q:'Car mass 1000kg, acceleration 2m/s². Force?',a:'F=ma=1000×2=2000N'},
+  {s:'phy', y:'2022',lv:'senior',   q:'KE of 5kg object at 4m/s?',a:'KE=½mv²=½×5×16=40J'},
+  {s:'chem',y:'2023',lv:'senior',   q:'State Law of Conservation of Mass.',a:'Mass cannot be created or destroyed. Reactants mass = Products mass.'},
+  {s:'bio', y:'2023',lv:'senior',   q:'Role of mitochondria in respiration?',a:'Converts glucose+O₂ → ATP+CO₂+H₂O via Krebs cycle and electron transport chain.'},
+  {s:'eng', y:'2023',lv:'secondary',q:'Device in: "The wind whispered through the trees."',a:'Personification — wind given human quality of whispering.'},
+  {s:'hist',y:'2022',lv:'senior',   q:'THREE causes of World War I.',a:'1. Militarism 2. Alliance system 3. Nationalism. Trigger: assassination of Archduke Franz Ferdinand.'},
+  {s:'geo', y:'2023',lv:'secondary',q:'Continental vs oceanic crust?',a:'Continental: 25–70km, granite. Oceanic: 5–10km, basalt.'},
+  {s:'eco', y:'2023',lv:'senior',   q:'Law of Diminishing Marginal Utility?',a:'Each additional unit consumed gives less satisfaction than the previous one.'},
+  {s:'cs',  y:'2022',lv:'secondary',q:'Hardware vs software with examples.',a:'Hardware: physical parts (CPU, keyboard). Software: programs (Windows, Word, Chrome).'},
+];
+
+const FC={
+  math:[{q:'Quadratic formula?',a:'x=(−b±√(b²−4ac))/2a'},{q:'Triangle angles sum?',a:'180°'},{q:'Pythagoras theorem?',a:'a²+b²=c²'},{q:'Area of circle?',a:'A=πr²'},{q:'P(A)+P(A\')=?',a:'Always = 1'}],
+  bio: [{q:'Powerhouse of the cell?',a:'Mitochondria'},{q:'Photosynthesis equation?',a:'6CO₂+6H₂O+Light→C₆H₁₂O₆+6O₂'},{q:'DNA stands for?',a:'Deoxyribonucleic Acid'},{q:'Protein synthesis site?',a:'Ribosome'},{q:'Mitosis vs Meiosis?',a:'Mitosis→2 identical. Meiosis→4 haploid.'}],
+  chem:[{q:'Atomic number=?',a:'Number of protons'},{q:'Neutral pH?',a:'7'},{q:'Bond types?',a:'Ionic, Covalent, Metallic'},{q:'Water formula?',a:'H₂O'},{q:'Acid+Base→?',a:'Salt+Water (neutralization)'}],
+  phy: [{q:"Newton's 2nd Law?",a:'F=ma'},{q:'Wave speed?',a:'v=fλ'},{q:'KE formula?',a:'KE=½mv²'},{q:'Speed of light?',a:'3×10⁸ m/s'},{q:"Ohm's Law?",a:'V=IR'}],
+  eng: [{q:'What is a metaphor?',a:'Direct comparison — "Life is a journey"'},{q:'What is a simile?',a:'Comparison using "like" or "as"'},{q:'Personification?',a:'Giving human qualities to non-human things'},{q:'Alliteration?',a:'Repeated consonant at start of nearby words'},{q:'Active vs passive?',a:'Active: subject does action. Passive: subject receives action.'}],
+};
+
+const LB=[
+  {n:'Sarah M.',  xp:3840,s:28,e:'🥇'},{n:'Daniel K.',xp:3510,s:21,e:'🥈'},{n:'Amara O.',xp:3250,s:19,e:'🥉'},
+  {n:'Alex J.',   xp:2980,s:12,e:'⭐'},{n:'Chukwu E.',xp:2740,s:15,e:'🏅'},{n:'Fatima N.',xp:2610,s:10,e:'🏅'},
+  {n:'Kofi A.',   xp:2430,s:8, e:'🏅'},{n:'Aisha B.', xp:2200,s:7, e:'🎖️'},{n:'John P.',  xp:1980,s:5, e:'🎖️'},
+  {n:'Maria S.',  xp:1750,s:4, e:'🎖️'},
+];
+
+// STATE
+let isDark=true, curLvl='secondary';
+let quiz={subj:'',qs:[],cur:0,ans:[],tmr:null,t:120};
+let fc={subj:'math',idx:0};
+let modal={subj:'',idx:0};
+let chatH=[];
+
+// NAV
+function gp(id, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  closeSB(); window.scrollTo(0,0);
+}
+function bnGo(id,el){
+  gp(id,null);
+  document.querySelectorAll('.bn-item').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+}
+function toggleSB(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sbOv').classList.toggle('show');
+}
+function closeSB(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sbOv').classList.remove('show');
+}
+
+// THEME
+function toggleTheme(){
+  isDark=!isDark;
+  document.body.classList.toggle('light',!isDark);
+  var ico=isDark?'🌙':'☀️';
+  document.getElementById('themeBtn').textContent=ico;
+  document.getElementById('topTheme').textContent=ico;
+}
+
+// SUBJECT CARD HTML
+function sCard(s,onclick){
+  var prog=Math.round(35+Math.random()*55);
+  return '<div class="sc" style="--sc:'+s.sc+'" onclick="'+onclick+'">'
+    +'<div class="sc-ico">'+s.icon+'</div>'
+    +'<div class="sc-nm">'+s.name+'</div>'
+    +'<div class="sc-ct">'+s.topics+' topics &bull; '+s.desc+'</div>'
+    +'<div class="sc-bar"><div class="sc-fill" style="width:'+prog+'%"></div></div>'
+    +'</div>';
+}
+
+// DASHBOARD
+function renderDash(){
+  var subs=SUBJ[curLvl].slice(0,6);
+  document.getElementById('dashSubj').innerHTML=subs.map(s=>sCard(s,"openTopics('"+s.id+"')")).join('');
+  var recent=[{n:'Mathematics',i:'📐',sc:'9/10',p:'90%',c:'var(--acc)'},{n:'Physics',i:'⚛️',sc:'7/10',p:'70%',c:'#4ecdc4'},{n:'Chemistry',i:'🧪',sc:'8/10',p:'80%',c:'#ff6b6b'}];
+  document.getElementById('dashQuiz').innerHTML=recent.map(r=>
+    '<div class="qli"><div class="q-ico" style="background:rgba(0,0,0,.15)">'+r.i+'</div>'
+    +'<div class="q-info"><div class="q-t">'+r.n+'</div><div class="q-m">'+r.sc+' correct</div></div>'
+    +'<div class="q-sc" style="color:'+r.c+'">'+r.p+'</div></div>').join('');
+  document.getElementById('dashLB').innerHTML=LB.slice(0,5).map((u,i)=>
+    '<div class="lb-i"><div class="lb-r '+['r1','r2','r3','rn','rn'][i]+'">'+(i+1)+'</div>'
+    +'<div class="lb-nm">'+u.e+' '+u.n+'</div><div class="lb-xp">'+u.xp+'</div></div>').join('');
+}
+
+// SUBJECTS
+function renderSubjects(lv){
+  lv=lv||curLvl;
+  document.getElementById('allSubj').innerHTML=SUBJ[lv].map(s=>sCard(s,"openTopics('"+s.id+"')")).join('');
+}
+function switchLvl(lv,el){
+  document.querySelectorAll('.lvl-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); curLvl=lv; renderSubjects(lv);
+}
+
+// TOPICS
+function renderTopicHome(){
+  var subs=SUBJ[curLvl];
+  document.getElementById('topicHome').innerHTML=
+    '<div class="sg" style="grid-template-columns:repeat(auto-fill,minmax(185px,1fr))">'
+    +subs.map(s=>sCard(s,"openTopics('"+s.id+"')")).join('')+'</div>';
+  document.getElementById('topicHome').style.display='block';
+  document.getElementById('topicDetail').style.display='none';
+}
+function openTopics(id){
+  gp('topics',null);
+  var sub=SUBJ[curLvl].find(s=>s.id===id)||Object.values(SUBJ).flat().find(s=>s.id===id);
+  if(!sub)return;
+  var topics=TOPICS[id]||[];
+  document.getElementById('topicSubjName').textContent=sub.name;
+  document.getElementById('topicHome').style.display='none';
+  document.getElementById('topicDetail').style.display='block';
+  var html='<div style="display:flex;align-items:center;gap:11px;margin-bottom:20px;flex-wrap:wrap">'
+    +'<span style="font-size:2rem">'+sub.icon+'</span>'
+    +'<div><div style="font-family:Playfair Display,serif;font-size:1.35rem;font-weight:700">'+sub.name+'</div>'
+    +'<div style="color:var(--txt2);font-size:.78rem">'+sub.topics+' topics &bull; '+sub.desc+'</div></div>'
+    +'<button class="btn-a" style="margin-left:auto" onclick="startQuiz(\''+id+'\');gp(\'quiz\',null)">&#129504; Take Quiz</button></div>';
+  if(!topics.length){
+    html+='<div class="card" style="text-align:center;padding:36px">'
+      +'<div style="font-size:2.2rem;margin-bottom:11px">&#129302;</div>'
+      +'<div style="font-family:Playfair Display,serif;font-size:1.15rem;margin-bottom:7px">Ask AI Tutor!</div>'
+      +'<div style="color:var(--txt2);font-size:.84rem;margin-bottom:14px">Get full explanations from our AI tutor.</div>'
+      +'<button class="btn-a" onclick="gp(\'aitutor\',null)">Open AI Tutor &#8594;</button></div>';
+  } else {
+    topics.forEach(function(t,i){
+      html+='<div class="tc" onclick="showModal(\''+id+'\','+i+')">'
+        +'<div class="t-num">'+String(i+1).padStart(2,'0')+'</div>'
+        +'<div><div class="t-ttl">'+t.title+'</div><div class="t-dsc">'+t.t+'</div></div>'
+        +'<div class="t-arr">&#8594;</div></div>';
+    });
+  }
+  document.getElementById('topicContent').innerHTML=html;
+}
+function backTopics(){
+  document.getElementById('topicHome').style.display='block';
+  document.getElementById('topicDetail').style.display='none';
+}
+
+// MODAL
+function showModal(subj,idx){
+  var t=(TOPICS[subj]||[])[idx]; if(!t)return;
+  modal={subj,idx};
+  document.getElementById('modalBody').innerHTML='<h2>'+t.title+'</h2><p>'+t.t+'</p><div class="tb">'+t.c+'</div>';
+  document.getElementById('topicModal').classList.add('open');
+}
+function closeModal(){document.getElementById('topicModal').classList.remove('open')}
+function askAI(){
+  closeModal();
+  var t=(TOPICS[modal.subj]||[])[modal.idx];
+  if(t){document.getElementById('chatInput').value='Explain "'+t.title+'" in detail';gp('aitutor',null);}
+}
+function modalQuiz(){closeModal();startQuiz(modal.subj);gp('quiz',null);}
+
+// QUIZ
+function renderQuizSel(){
+  document.getElementById('quizSubj').innerHTML=SUBJ[curLvl].map(s=>{
+    var has=QUIZ_DB[s.id];
+    return '<div class="sc" style="--sc:'+s.sc+(has?'':';opacity:.5')+'" onclick="'+(has?'startQuiz(\''+s.id+'\')':'alert(\'Coming soon!\')')+'"><div class="sc-ico">'+s.icon+'</div><div class="sc-nm">'+s.name+'</div><div class="sc-ct">'+(has?'10 questions':'Coming soon')+'</div></div>';
+  }).join('');
+}
+function startQuiz(id){
+  var qs=QUIZ_DB[id]; if(!qs){alert('Quiz coming soon!');return;}
+  quiz={subj:id,qs:[...qs].sort(()=>Math.random()-.5).slice(0,10),cur:0,ans:[],tmr:null,t:120};
+  document.getElementById('quizSel').style.display='none';
+  document.getElementById('quizActive').style.display='block';
+  document.getElementById('quizRes').style.display='none';
+  document.getElementById('quizRes').classList.remove('show');
+  renderQ(); startTimer();
+}
+function renderQ(){
+  var q=quiz.qs[quiz.cur],n=quiz.qs.length;
+  document.getElementById('qNum').textContent=(quiz.cur+1)+'/'+n;
+  document.getElementById('qProg').style.width=((quiz.cur+1)/n*100)+'%';
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('qOpts').innerHTML=q.opts.map((o,i)=>
+    '<button class="opt" id="op'+i+'" onclick="pickO('+i+')">'+'ABCD'[i]+'. '+o+'</button>').join('');
+  document.getElementById('qNext').textContent=quiz.cur<quiz.qs.length-1?'Next \u2192':'Finish \u2713';
+}
+function pickO(i){
+  document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+  document.getElementById('op'+i).classList.add('sel');
+  quiz.ans[quiz.cur]=i;
+}
+function nextQ(){
+  var q=quiz.qs[quiz.cur],p=quiz.ans[quiz.cur];
+  if(p!==undefined){
+    document.getElementById('op'+q.a).classList.add('cor');
+    if(p!==q.a) document.getElementById('op'+p).classList.add('wrg');
+  }
+  setTimeout(function(){
+    if(quiz.cur<quiz.qs.length-1){quiz.cur++;renderQ();}else finishQ();
+  },750);
+}
+function skipQ(){quiz.ans[quiz.cur]=-1;nextQ();}
+function startTimer(){
+  clearInterval(quiz.tmr);
+  quiz.tmr=setInterval(function(){
+    quiz.t--;
+    var m=String(Math.floor(quiz.t/60)).padStart(2,'0'),s=String(quiz.t%60).padStart(2,'0');
+    var el=document.getElementById('qTimer');
+    if(el){el.textContent=m+':'+s;el.style.color=quiz.t<30?'var(--ac5)':'var(--ac3)';}
+    if(quiz.t<=0) finishQ();
+  },1000);
+}
+function finishQ(){
+  clearInterval(quiz.tmr);
+  var cor=quiz.qs.filter(function(q,i){return quiz.ans[i]===q.a;}).length;
+  var pct=Math.round(cor/quiz.qs.length*100);
+  document.getElementById('quizActive').style.display='none';
+  var r=document.getElementById('quizRes');
+  r.style.display='block'; setTimeout(function(){r.classList.add('show');},30);
+  document.getElementById('rScore').textContent=pct+'%';
+  document.getElementById('rLbl').textContent=pct>=90?'🌟 Excellent!':pct>=70?'👏 Great job!':pct>=50?'📖 Good effort! Review more.':'💪 Keep practicing!';
+  var xpEl=document.getElementById('sXP');
+  if(xpEl) xpEl.textContent=(parseInt(xpEl.textContent.replace(',',''))+cor*10).toLocaleString();
+  var qzEl=document.getElementById('sQZ');
+  if(qzEl) qzEl.textContent=parseInt(qzEl.textContent)+1;
+}
+function retakeQ(){startQuiz(quiz.subj);}
+function exitQ(){
+  clearInterval(quiz.tmr);
+  document.getElementById('quizRes').style.display='none';
+  document.getElementById('quizRes').classList.remove('show');
+  document.getElementById('quizSel').style.display='block';
+  document.getElementById('quizActive').style.display='none';
+}
+
+// PAST Q
+function renderPQ(filter){
+  var subs=[...new Set(PAST_QS.map(q=>q.s))];
+  document.getElementById('pqFilters').innerHTML=
+    '<button class="pq-f'+(filter?'':' active')+'" onclick="renderPQ(null)">All</button>'
+    +subs.map(function(s){
+      var sub=Object.values(SUBJ).flat().find(x=>x.id===s);
+      return '<button class="pq-f'+(filter===s?' active':'')+'" onclick="renderPQ(\''+s+'\')">'+(sub?sub.icon+' '+sub.name:s)+'</button>';
+    }).join('');
+  var list=filter?PAST_QS.filter(q=>q.s===filter):PAST_QS;
+  document.getElementById('pqList').innerHTML=list.map(function(pq,i){
+    var sub=Object.values(SUBJ).flat().find(s=>s.id===pq.s);
+    return '<div class="pq-card" id="pq'+i+'" onclick="tPQ('+i+')">'
+      +'<div class="pq-row"><span style="font-size:1.15rem">'+(sub?sub.icon:'📝')+'</span>'
+      +'<span class="badge bb">'+(sub?sub.name:pq.s)+'</span>'
+      +'<span class="badge by">'+pq.y+'</span>'
+      +'<span class="badge '+(pq.lv==='secondary'?'bg':pq.lv==='senior'?'bp':'br')+'">'+pq.lv+'</span>'
+      +'<span class="pq-ch">&#9660;</span></div>'
+      +'<div class="pq-q">Q: '+pq.q+'</div>'
+      +'<div class="pq-a"><b style="color:var(--ac4)">Answer: </b>'+pq.a+'</div></div>';
+  }).join('');
+}
+function tPQ(i){document.getElementById('pq'+i).classList.toggle('open');}
+
+// FLASHCARDS
+function renderFCSub(){
+  document.getElementById('fcSubj').innerHTML=Object.keys(FC).map(function(s){
+    var sub=Object.values(SUBJ).flat().find(x=>x.id===s);
+    return '<div class="sc" style="--sc:'+(sub?sub.sc:'#00d4ff')+';padding:14px 13px" onclick="loadFC(\''+s+'\')">'
+      +'<div class="sc-ico" style="font-size:1.6rem">'+(sub?sub.icon:'📚')+'</div>'
+      +'<div class="sc-nm" style="font-size:.83rem">'+(sub?sub.name:s)+'</div>'
+      +'<div class="sc-ct">'+FC[s].length+' cards</div></div>';
+  }).join('');
+}
+function loadFC(s){fc={subj:s,idx:0};updateFC();}
+function updateFC(){
+  var cards=FC[fc.subj]||[], c=cards[fc.idx];
+  document.getElementById('fcQ').textContent=c.q;
+  document.getElementById('fcA').textContent=c.a;
+  document.getElementById('fcCount').textContent=(fc.idx+1)+'/'+cards.length;
+  document.getElementById('fcCard').classList.remove('flip');
+}
+function flipCard(){document.getElementById('fcCard').classList.toggle('flip');}
+function fcNext(){var l=(FC[fc.subj]||[]).length;fc.idx=(fc.idx+1)%l;updateFC();}
+function fcPrev(){var l=(FC[fc.subj]||[]).length;fc.idx=(fc.idx-1+l)%l;updateFC();}
+
+// AI TUTOR (Ox-bridg)
+function chatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+async function sendMsg(){
+  var inp=document.getElementById('chatInput'), msg=inp.value.trim();
+  if(!msg)return; inp.value='';
+  addMsg(msg,'user');
+  var tid='t'+Date.now(); addTyping(tid);
+  var lvl=document.getElementById('tutorLvl').value;
+  var sys='You are an expert educational AI tutor for OX-Bridge Learning Ap created by ox-bridge technology founded by Goodnews Solomon CEO. Student level: '+lvl+'. Explain clearly with examples and formulas. Be encouraging and structured.';
+  chatH.push({role:'user',content:msg});
+  if(chatH.length>20) chatH=chatH.slice(-20);
+  try{
+    var r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
+      body:JSON.stringify({model:GROQ_MDL,messages:[{role:'system',content:sys},...chatH],max_tokens:1024,temperature:.7})
+    });
+    var d=await r.json(); rmTyping(tid);
+    if(d.choices&&d.choices[0]){
+      var reply=d.choices[0].message.content;
+      chatH.push({role:'assistant',content:reply}); addMsg(reply,'ai');
+    } else {
+      addMsg('❌ Error: '+(d.error?d.error.message:'Unknown error. Check your network connection.'),'ai');
+    }
+  } catch(e){ rmTyping(tid); addMsg('❌ Connection error. Check your internet connection.','ai'); }
+}
+function addMsg(text,role){
+  var c=document.getElementById('chatMsgs'), d=document.createElement('div');
+  d.className='msg '+role;
+  var fmt=text.replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code style="background:var(--bg3);padding:1px 4px;border-radius:3px;font-family:monospace;font-size:.83em">$1</code>').replace(/\n/g,'<br>');
+  d.innerHTML='<div class="msg-av">'+(role==='ai'?'🤖':'👤')+'</div><div class="msg-bub">'+fmt+'</div>';
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+function addTyping(id){
+  var c=document.getElementById('chatMsgs'),d=document.createElement('div');
+  d.className='msg ai'; d.id=id;
+  d.innerHTML='<div class="msg-av">🤖</div><div class="msg-bub"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>';
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+function rmTyping(id){var e=document.getElementById(id);if(e)e.remove();}
+
+// LEADERBOARD
+function renderLB(){
+  document.getElementById('lbFull').innerHTML=LB.map(function(u,i){
+    return '<div class="lb-i"><div class="lb-r '+['r1','r2','r3','rn','rn','rn','rn','rn','rn','rn'][i]+'">'+(i+1)+'</div>'
+      +'<div><div class="lb-nm">'+u.e+' '+u.n+'</div><div style="font-size:.68rem;color:var(--txt2)">🔥 '+u.s+' day streak</div></div>'
+      +'<div class="lb-xp">'+u.xp.toLocaleString()+' XP</div></div>';
+  }).join('');
+  document.getElementById('bdgs').innerHTML=[
+    {i:'🔥',l:'12-Day Streak',c:'#f43f5e'},{i:'🧠',l:'Quiz Master',c:'#7c3aed'},
+    {i:'⭐',l:'Top 5%',c:'#f59e0b'},{i:'📚',l:'Bookworm',c:'#10b981'},{i:'⚡',l:'1000 XP',c:'#00d4ff'},
+  ].map(b=>'<div style="background:var(--bg3);border:1px solid var(--bdr);border-radius:9px;padding:9px 11px;text-align:center"><div style="font-size:1.5rem">'+b.i+'</div><div style="font-size:.62rem;color:'+b.c+';font-weight:700;margin-top:3px">'+b.l+'</div></div>').join('');
+}
+
+// PROGRESS
+function renderProgress(){
+  var vals=[45,80,30,90,60,100,70];
+  document.getElementById('actChart').innerHTML=vals.map(v=>
+    '<div class="act-bar" style="height:'+Math.round(v*.82)+'%;background:linear-gradient(180deg,var(--acc),var(--ac2));opacity:'+(0.4+v/160)+'"></div>').join('');
+}
+
+// INIT
+function init(){
+  var h=new Date().getHours();
+  document.getElementById('greetTime').textContent=h<12?'Morning':h<17?'Afternoon':'Evening';
+  renderDash(); renderSubjects(); renderTopicHome(); renderQuizSel();
+  renderPQ(null); renderFCSub(); loadFC('math'); renderLB(); renderProgress();
+}
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
